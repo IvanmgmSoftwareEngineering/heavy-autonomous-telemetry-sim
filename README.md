@@ -56,22 +56,6 @@ Autonomous freight fails where **lab assumptions meet 40-ton physics**. Most dem
 
 ---
 
-## 🗂️ Repository Layout
-
-```text
-heavy-autonomous-telemetry-sim/
-├── docs/
-│   └── odd-eu-corridors.md          # EU C+E corridor ODD envelope & coupling notes
-├── src/
-│   └── hd_sim/
-│       ├── odd_monitor.py           # ODD state evaluator
-│       ├── tachograph_guard.py      # Duty & safe-parking dispatch guard
-│       ├── vehicle_model.py         # Grade-aware stopping-distance model
-│       └── telemetry_logger.py      # Deterministic JSONL replay logger
-└── tests/
-    ├── test_tachograph_guard.py     # Guard decision & MRC boundary tests
-    └── test_vehicle_model.py        # Grade & zero-speed physics tests
-```
 
 ## 🚀 Target Roles & Relevance
 
@@ -91,3 +75,44 @@ heavy-autonomous-telemetry-sim/
 * [ ] Add hysteresis / dwell-time filtering for noisy comms & sensor spikes.
 
 * [ ] Expand pytest coverage with parametrized boundary, grade-saturation, and replay round-trip tests.
+
+---
+
+## 🗂️ Repository Layout
+
+```text
+heavy-autonomous-telemetry-sim/
+├── docs/
+│   └── odd-eu-corridors.md          # EU C+E corridor ODD envelope & coupling notes
+├── src/
+│   └── hd_sim/
+│       ├── odd_monitor.py           # ODD state evaluator
+│       ├── tachograph_guard.py      # Duty & safe-parking dispatch guard
+│       ├── vehicle_model.py         # Grade-aware stopping-distance model
+│       └── telemetry_logger.py      # Deterministic JSONL replay logger
+└── tests/
+    ├── test_tachograph_guard.py     # Guard decision & MRC boundary tests
+    └── test_vehicle_model.py        # Grade & zero-speed physics tests
+```
+
+
+
+---
+## 📚 Appendix — Acronyms & Key Terms
+
+| Term / Acronym | Expanded Meaning | Context in This Repo |
+| :--- | :--- | :--- |
+| **`ADAS`** | Advanced Driver Assistance Systems | Target engineering domain for heavy-vehicle safety & perception-to-control stacks |
+| **`C+E`** | European Heavy Articulated Vehicle Category (`C` truck + `E` trailer/semitrailer) | Defines the ~40-ton tractor-semitrailer operational envelope modeled by `hd_sim` |
+| **`EU`** | European Union | Regulatory and road-corridor reference frame for the simulator |
+| **`EU 561/2006`** | Regulation (EC) No 561/2006 (Driving Times, Breaks & Rest Periods) | Basis for treating duty windows and parking reachability as hard constraints in `tachograph_guard.py` |
+| **`hd_sim`** | Heavy-Duty Simulator | Python package name (`src/hd_sim/`) housing the simulation modules |
+| **`HIL`** | Hardware-in-the-Loop | Validation setup coupling simulation logs/models with real ECU or sensor hardware |
+| **`JSONL`** | JavaScript Object Notation Lines (Newline-Delimited JSON) | Append-only, line-by-line format used by `telemetry_logger.py` for deterministic offline replay |
+| **`MRC`** | Minimal Risk Condition | Safe degraded/stopped state (e.g., reaching a safe parking area) triggered on `EXIT_ODD` or exhausted duty limits |
+| **`NaN`** | Not a Number | Non-finite IEEE 754 floating-point value that must be caught explicitly so it never passes as `NOMINAL` or `ALLOW` |
+| **`ODD`** | Operational Design Domain | Operating conditions (friction, visibility, grade, comms latency) under which the system is designed to function safely |
+| **`SIL`** | Software-in-the-Loop | Automated simulation environment for validating control and safety logic before hardware or road tests |
+| **`UI`** | User Interface | Highlights that regulatory/safety limits are enforced as hard dispatch guards, not just visual alerts |
+
+
