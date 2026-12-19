@@ -132,6 +132,40 @@ heavy-autonomous-telemetry-sim/
 ```
 
 
+---
+
+## Design Notes & Replay Triage
+
+This repository is currently a deterministic telemetry and safety-guard harness (`src/hd_sim/`), not a full coupled dynamics, brake-thermal, or sensor-fusion co-simulator.
+
+It does not model pneumatic brake-line pressure dynamics, thermal brake fade or retarder derating curves, tire-road slip/articulation (tractor-trailer jackknife/rollover), actuator lag, sensor noise/dropout, or closed-loop perception/planning co-simulation.
+
+### What Is Missing for a Production-Grade Heavy-Vehicle Simulator
+- **High-frequency coupled dynamics:** small/variable time steps, multi-body articulation (tractor-trailer kinematics, jackknife/rollover limits), axle load transfer, suspension compliance, and 3D terrain/grade coupling.
+- **Pneumatic & thermal braking systems:** air-line charging/exhaust delays, valve hysteresis, brake-balance distribution, disc/drum heating models, thermal fade, and retarder derating curves.
+- **Tire-road & environmental physics:** slip/adhesion models across dry, wet, snow, and ice surfaces, crosswind loads, and grade-dependent traction limits.
+- **Actuator & drivetrain fidelity:** throttle/retarder/steering lag, gear-shift transients, torque limits, and fault injection (stuck valves, degraded lines, partial loss of braking).
+- **Sensors, comms & closed-loop co-simulation:** realistic noise, bias, packet drops, clock skew, latency jitter, and closed-loop coupling with perception, planning, and control stacks.
+- **Validation & verification:** calibration against instrumented field telemetry, HIL/SIL benches, scenario coverage matrices, and regression tolerances.
+
+### Failure Modes
+- **Telemetry & data:** outliers, noise, packet drops, clock skew, unit mismatches, missing fields.
+- **Runner & replay logic:** state bugs, dwell off-by-one counters, out-of-order ticks, serialization issues.
+- **Config & policy:** ODD vs. tachograph rule conflicts, misconfigured profiles, version drift.
+- **Thresholds & coupling:** static cutoffs that ignore context (e.g., latency or visibility during steep grades).
+- **Physics model:** simplifications such as missing thermal brake fade or actuator lag.
+- **Scenario & plant/hardware:** out-of-distribution (OOD) cases, actuator delays, retarder derating, faults.
+
+### Triage Order
+1. **Replay & data integrity:** verify JSONL completeness, ordering, timestamps, and units.
+2. **Contract, config & version:** confirm profile parameters, thresholds, and code/config alignment.
+3. **Runner state & dwell:** reproduce transitions and check for flapping with a minimal tick slice.
+4. **Thresholds & coupling:** inspect whether alerts fire early/late under combined grade, friction, latency, or duty limits.
+5. **Physics model:** check whether `effective_decel_mps2` or vehicle assumptions omit a relevant effect.
+6. **OOD & plant/hardware:** escalate to scenario gaps, actuator/retarder behavior, or field telemetry faults.
+
+
+
 
 ---
 ## 📚 Appendix — Acronyms & Key Terms
