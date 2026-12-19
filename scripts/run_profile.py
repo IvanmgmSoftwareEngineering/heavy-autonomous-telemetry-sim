@@ -22,26 +22,26 @@ def run_profile_to_jsonl(profile_path: Path, output_jsonl: Path) -> Path:
         output_jsonl.unlink()
 
     for point in profile.timeline:
-        grade_pct = float(point.grade_pct)
+        grade_pct = float(point["grade_pct"])
         tick = TickInput(
-            timestamp_s=float(point.t_s),
+            timestamp_s=float(point["t_s"]),
             vehicle_id=profile.vehicle_id,
             vehicle=HeavyVehicleState(
                 mass_kg=float(profile.mass_kg),
-                speed_mps=float(point.speed_mps),
+                speed_mps=float(point["speed_mps"]),
                 grade_pct=grade_pct,
                 decel_mps2=float(profile.decel_mps2),
             ),
             corridor=CorridorConditions(
-                friction_coeff=float(point.mu),
-                visibility_m=float(point.vis_m),
+                friction_coeff=float(point["mu"]),
+                visibility_m=float(point["vis_m"]),
                 grade_pct=grade_pct,
-                comms_latency_ms=float(point.latency_ms),
+                comms_latency_ms=float(point["latency_ms"]),
             ),
             duty=DutyWindowState(
-                remaining_driving_min=float(point.rem_min),
-                minutes_to_next_safe_parking=float(point.park_min),
-                required_segment_min=90.0,
+                remaining_driving_min=float(point["rem_min"]),
+                minutes_to_next_safe_parking=float(point["park_min"]),
+                required_segment_min=float(point.get("required_segment_min", 90.0)),
             ),
             extra={"profile": profile.profile_name},
         )
