@@ -47,6 +47,11 @@ PYTHONPATH=src python scripts/run_profile.py profiles/alpine_descent.json -o run
 PYTHONPATH=src:. pytest -v
 ```
 
+---
+
+## Continuous Integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `pytest -v` on `ubuntu-latest` with Python 3.12 and `PYTHONPATH: src:.` on every `push` and `pull_request` targeting `main`.
 
 
 ---
