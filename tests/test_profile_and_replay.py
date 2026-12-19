@@ -58,3 +58,20 @@ def test_summarize_jsonl_detects_first_exit_and_reasons(tmp_path: Path) -> None:
     assert summary.first_mrc_t_s == 2.0
     assert summary.max_stopping_distance_m == 115.5
     assert summary.reasons_counts == {"low_friction": 1}
+
+
+def test_alpine_descent_profile_passes_validation() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    profile_path = repo_root / "profiles" / "alpine_descent.json"
+
+    assert profile_path.is_file(), f"Missing profile file: {profile_path}"
+
+    profile = load_profile(profile_path)
+
+    assert profile.profile_name == "alpine_descent"
+    assert profile.vehicle_id
+    assert profile.mass_kg > 0.0
+    assert profile.decel_mps2 > 0.0
+    assert profile.exit_dwell_ticks >= 1
+    assert profile.recovery_dwell_ticks >= 1
+    assert len(profile.timeline) >= 1
