@@ -34,6 +34,23 @@ Autonomous freight fails where **lab assumptions meet 40-ton physics**. Most dem
 
 ---
 
+## Run a profile
+
+```bash
+PYTHONPATH=src python scripts/run_profile.py profiles/alpine_descent.json -o runs/alpine_descent.jsonl
+```
+
+---
+## Run tests
+
+```bash
+PYTHONPATH=src:. pytest -v
+```
+
+
+
+---
+
 ## 🔬 First-Principles Highlights
 
 ### 1. 📐 Decision Boundaries & Fail-Safe Semantics
@@ -82,26 +99,30 @@ Autonomous freight fails where **lab assumptions meet 40-ton physics**. Most dem
 
 ```text
 heavy-autonomous-telemetry-sim/
-├── .github/workflows/ci.yml        # Tests automáticos en cada push/PR
-├── docs/
-│   ├── odd-eu-corridors.md         # Especificación de dominio ODD
-│   └── role-views.md               # Guía rápida según el puesto (Safety / SIL / Field Ops)
-├── profiles/                       # Variantes sin duplicar código
-│   ├── eu_corridor_ce.json         # Base europea estándar (C+E ~40 t)
-│   ├── alpine_descent.json         # Puerto alpino (-9.5%, baja adherencia)
-│   └── tunnel_comms_loss.json      # Túnel largo + pérdida de enlace (>500 ms)
-├── scenarios/
-│   └── run_profile.py              # Ejecuta cualquier perfil y genera .jsonl
-├── src/hd_sim/                     # Núcleo único, estable y sin ramas divergentes
-│   ├── odd_monitor.py
-│   ├── tachograph_guard.py
-│   ├── vehicle_model.py
-│   ├── telemetry_logger.py
-│   └── mission_runner.py
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .gitignore
+├── profiles/
+│   └── alpine_descent.json
+├── runs/                        # Ignorado por Git (*.jsonl)
+├── scripts/
+│   └── run_profile.py
+├── src/
+│   └── hd_sim/
+│       ├── __init__.py
+│       ├── mission_runner.py
+│       ├── odd_monitor.py
+│       ├── profile_loader.py
+│       ├── replay_summary.py
+│       ├── tachograph_guard.py
+│       └── vehicle_model.py
 └── tests/
-    ├── test_tachograph_guard.py
-    ├── test_vehicle_model.py
-    └── test_mission_runner.py
+    ├── test_mission_runner.py
+    ├── test_profile_and_replay.py
+    ├── test_run_profile_smoke.py
+    └── test_tachograph_guard.py
+
 
 ```
 
