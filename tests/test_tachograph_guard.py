@@ -1,26 +1,29 @@
-from dataclasses import dataclass
-from enum import Enum
+from hd_sim.tachograph_guard import DispatchDecision, DutyWindowState, evaluate_duty_guard
 
 
-class DispatchDecision(str, Enum):
-    ALLOW = "allow"
-    WARN_LOW_MARGIN = "warn_low_margin"
-    MRC_REQUIRED = "mrc_required"
+def test_allow_when_margin_is_sufficient() -> None:
+    state = DutyWindowState(
+        remaining_driving_min=240.0,
+        minutes_to_next_safe_parking=20.0,
+        required_segment_min=90.0,
+    )
+    assert evaluate_duty_guard(state) == DispatchDecision.ALLOW
 
 
-@dataclass(frozen=True)
-class DutyWindowState:
-    remaining_driving_min: float
-    minutes_to_next_safe_parking: float
-    required_segment_min: float
-    buffer_min: float = 15.0
+def test_warn_when_segment_plus_buffer_exceeds_remaining() -> None:
+    state = DutyWindowState(
+        remaining_driving_min=95.0,
+        minutes_to_next_safe_parking=15.0,
+        required_segment_min=90.0,
+    )
+    assert evaluate_duty_guard(state) == DispatchDecision.WARN_LOW_MARGIN
 
 
-def evaluate_duty_guard(state: DutyWindowState) -> DispatchDecision:
-    """Evaluate EU 561/2006-style duty limits and safe parking reachability as a dispatch guard."""
-    # Treat regulatory and parking reachability as hard mission constraints, not UI warnings.
-    if state.remaining_driving_min <= 0.0 or state.minutes_to_next_safe_parking > state.remaining_driving_min:
-        return DispatchDecision.MRC_REQUIRED
-    if state.remaining_driving_min < (state.required_segment_min + state.buffer_min):
-        return DispatchDecision.WARN_LOW_MARGIN
-    return DispatchDecision.ALLOW
+def test_mrc_required_when_safe_parking_is_unreachable() -> None:
+    # Unreachable parking or zero remaining drive time must force an MRC transition.
+    state = DutyWindowState(
+        remaining_driving_min=10.0,
+        minutes_to_next_safe_parking=18.0,
+        required_segment_min=45.0,
+    )
+    assert evaluate_duty_guard(state) == DispatchDecision.MRC_REQUIRED
