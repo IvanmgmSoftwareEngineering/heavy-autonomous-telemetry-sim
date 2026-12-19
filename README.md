@@ -71,23 +71,23 @@ heavy-autonomous-telemetry-sim/
 └── tests/
     ├── test_tachograph_guard.py     # Guard decision & MRC boundary tests
     └── test_vehicle_model.py        # Grade & zero-speed physics tests
+```
+
+## 🚀 Target Roles & Relevance
+
+* ​Autonomous Trucking / ADAS Systems Engineer (ODD monitoring, MRC policies, safety guards)
+
+* ​Simulation, SIL/HIL & Telemetry Engineer (deterministic replay, fault injection, edge-case validation)
 
 
-# 🚀 Target Roles & Relevance
+* ​Field / Validation Engineer (Heavy Vehicles) (translating real C+E corridor failure modes into testable specs)
 
-## ​Autonomous Trucking / ADAS Systems Engineer (ODD monitoring, MRC policies, safety guards)
+## 📌 Roadmap (Next Engineering Iterations)
 
-## ​Simulation, SIL/HIL & Telemetry Engineer (deterministic replay, fault injection, edge-case validation)
+* [ ] Propagate structured reasons tuples across ODD, duty guard, and JSONL logs.
 
+* [ ] Enforce finite-value & domain guards across all public entry points.
 
-## ​Field / Validation Engineer (Heavy Vehicles) (translating real C+E corridor failure modes into testable specs)
+* [ ] Add hysteresis / dwell-time filtering for noisy comms & sensor spikes.
 
-# 📌 Roadmap (Next Engineering Iterations)
-
-## [ ] Propagate structured reasons tuples across ODD, duty guard, and JSONL logs.
-
-## [ ] Enforce finite-value & domain guards across all public entry points.
-
-## [ ] Add hysteresis / dwell-time filtering for noisy comms & sensor spikes.
-
-## [ ] Expand pytest coverage with parametrized boundary, grade-saturation, and replay round-trip tests.
+* [ ] Expand pytest coverage with parametrized boundary, grade-saturation, and replay round-trip tests.
