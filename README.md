@@ -1,2 +1,93 @@
-# heavy-autonomous-telemetry-sim
-Python simulator for C+E heavy-vehicle longitudinal dynamics, ODD monitoring, EU 561/2006 guards, and reproducible telemetry.
+# 🚛⚡ Heavy Autonomous Telemetry Sim (`hd_sim`)
+
+> **Deterministic safety & telemetry simulation engine for heavy articulated `C+E` combinations across European corridors**  
+> 📐 Math · ⚙️ Longitudinal Physics · 💻 Systems Software · 📡 Comms & Telemetry · 🌍 Real-World `C+E` Domain Intuition
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#)
+[![Architecture](https://img.shields.io/badge/Design-Fail--Safe%20%7C%20Deterministic-0A7E8C)](#)
+[![Domain](https://img.shields.io/badge/ODD-EU%20Corridors%20(C%2BE)-FF6B00)](#)
+[![Audit](https://img.shields.io/badge/Logs-Append--Only%20JSONL-2E7D32)](#)
+
+---
+
+## 🎯 Why This Repo Exists (Recruiter Snapshot)
+
+Autonomous freight fails where **lab assumptions meet 40-ton physics**. Most demos model light vehicles on flat roads with ideal links; heavy `C+E` autonomy lives or dies on:
+
+* 📐 **Bounded decision logic & edge-case invariants** (strict thresholds, fail-safe evaluation, zero silent `NaN` propagation).
+* ⚙️ **Coupled longitudinal mechanics** (mass, grade-dependent deceleration, stopping margins, actuator saturation).
+* 💻 **Production-minded Python engineering** (frozen dataclasses, explicit contracts, deterministic replay, `pytest`).
+* 📡 **Link-aware telemetry discipline** (latency bounds, root-cause reason codes, crash-safe JSONL auditing).
+* 🌍 **Field-tested `C+E` corridor instincts** (alpine descents, tunnels, low-grip hazards, safe-parking reachability, EU 561/2006-style duty constraints).
+
+---
+
+## 🧠 Core Modules at a Glance
+
+| Module | What It Solves | Engineering Signal |
+| :--- | :--- | :--- |
+| 🛰️ `src/hd_sim/odd_monitor.py` | Evaluates `NOMINAL` / `DEGRADED` / `EXIT_ODD` from friction, visibility, grade & comms latency | Precedence rules, fail-closed guards & auditable exit triggers |
+| ⏱️ `src/hd_sim/tachograph_guard.py` | Treats duty windows & safe-parking reachability as hard dispatch constraints | Mission-critical MRC gating beyond UI warnings |
+| 📉 `src/hd_sim/vehicle_model.py` | Computes stopping distance under grade-modified deceleration | Sign-consistent mechanics & floor/saturation awareness |
+| 🧾 `src/hd_sim/telemetry_logger.py` | Appends deterministic, diff-friendly JSONL records for offline replay | Schema discipline, canonical ordering & crash-safe I/O |
+| 📖 `docs/odd-eu-corridors.md` | Documents EU corridor ODD envelopes and cross-module coupling notes | Spec-to-code traceability |
+
+---
+
+## 🔬 First-Principles Highlights
+
+### 1. 📐 Decision Boundaries & Fail-Safe Semantics
+* Explicit state ordering so `EXIT_ODD` preempts `DEGRADED` and `NOMINAL` without ambiguous overlaps.
+* Designed to prevent non-finite telemetry (`NaN` / `±inf`) from masquerading as healthy operation.
+
+### 2. ⚙️ Heavy-Vehicle Longitudinal Physics
+* Models grade effects on net deceleration so downhill corridors visibly penalize stopping margins before policy layers act.
+* Built to surface actuator/floor limits rather than hiding them behind optimistic curves.
+
+### 3. 📡 Telecom & Telemetry Realism
+* Treats link latency (`comms_latency_ms`) as a first-class ODD variable alongside surface $\mu$ and sight distance.
+* Preserves deterministic event streams (`JSONL`) for post-mortem reconstruction, regression diffs, and HIL/SIL triage.
+
+### 4. 🛣️ European `C+E` Operational Realism
+* Encodes practical realities from long-haul European freight:
+  * Alpine grades & tunnel approaches coupled to braking margins.
+  * Dynamic **Minimal Risk Condition (MRC)** handoffs toward reachable safe parking.
+  * Duty-horizon guardrails aligned with commercial transport operations.
+
+---
+
+## 🗂️ Repository Layout
+
+```text
+heavy-autonomous-telemetry-sim/
+├── docs/
+│   └── odd-eu-corridors.md          # EU C+E corridor ODD envelope & coupling notes
+├── src/
+│   └── hd_sim/
+│       ├── odd_monitor.py           # ODD state evaluator
+│       ├── tachograph_guard.py      # Duty & safe-parking dispatch guard
+│       ├── vehicle_model.py         # Grade-aware stopping-distance model
+│       └── telemetry_logger.py      # Deterministic JSONL replay logger
+└── tests/
+    ├── test_tachograph_guard.py     # Guard decision & MRC boundary tests
+    └── test_vehicle_model.py        # Grade & zero-speed physics tests
+
+
+# 🚀 Target Roles & Relevance
+
+## ​Autonomous Trucking / ADAS Systems Engineer (ODD monitoring, MRC policies, safety guards)
+
+## ​Simulation, SIL/HIL & Telemetry Engineer (deterministic replay, fault injection, edge-case validation)
+
+
+## ​Field / Validation Engineer (Heavy Vehicles) (translating real C+E corridor failure modes into testable specs)
+
+# 📌 Roadmap (Next Engineering Iterations)
+
+## [ ] Propagate structured reasons tuples across ODD, duty guard, and JSONL logs.
+
+## [ ] Enforce finite-value & domain guards across all public entry points.
+
+## [ ] Add hysteresis / dwell-time filtering for noisy comms & sensor spikes.
+
+## [ ] Expand pytest coverage with parametrized boundary, grade-saturation, and replay round-trip tests.
